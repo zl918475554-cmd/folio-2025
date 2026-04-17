@@ -37,6 +37,11 @@ export class Achievements
 
         this.globalProgress.update()
         this.rewards.update()
+
+        this.game.i18n.events.on('languageChange', () =>
+        {
+            this.updateAllTexts()
+        })
     }
 
     setStorage()
@@ -391,24 +396,66 @@ export class Achievements
         return group
     }
 
+    getAchievementTranslation(name, index, total)
+    {
+        const i18n = this.game.i18n
+        
+        let titleKey = `achievements.${name}.title`
+        let descriptionKey = `achievements.${name}.description`
+        
+        if(name === 'cookie' || name === 'distanceDriven')
+        {
+            if(total === 1)
+            {
+                titleKey = `achievements.${name}.title1`
+                descriptionKey = `achievements.${name}.description1`
+            }
+            else if(total === 10)
+            {
+                titleKey = `achievements.${name}.title2`
+                descriptionKey = `achievements.${name}.description2`
+            }
+            else if(total === 100)
+            {
+                titleKey = `achievements.${name}.title3`
+                descriptionKey = `achievements.${name}.description3`
+            }
+            else if(total === 1000)
+            {
+                titleKey = `achievements.${name}.title4`
+                descriptionKey = `achievements.${name}.description4`
+            }
+        }
+        
+        const title = i18n.t(titleKey)
+        const description = i18n.t(descriptionKey)
+        
+        return { title, description }
+    }
+
     setItems()
     {
         const itemsElement = this.menu.instance.contentElement.querySelector('.js-items')
 
+        let achievementIndex = 0
         for(const [ name, title, description, total ] of achievementsData)
         {
             const achievement = {
                 total,
-                achieved: false
+                achieved: false,
+                name,
+                index: achievementIndex
             }
             const group = this.groups.get(name)
             group.items.push(achievement)
 
+            const translation = this.getAchievementTranslation(name, achievementIndex, total)
+
             // HTML
             const html = /* html */`
-                <div class="title">${title}</div>
+                <div class="title">${translation.title}</div>
                 <div class="description">
-                    <div class="text">${description}</div>
+                    <div class="text">${translation.description}</div>
                     <div class="progress">
                         <div class="check-icon"></div>
                         <span class="check"></span>
@@ -451,18 +498,20 @@ export class Achievements
                     // Sound
                     this.sounds.achieve.play()
 
+                    const translation = this.getAchievementTranslation(achievement.name, achievement.index, achievement.total)
+
                     // Notification
                     const html = /* html */`
                         <div class="top">
-                            <div class="title">${title}</div>
+                            <div class="title">${translation.title}</div>
                             <div class="progress">
                                 <div class="check-icon"></div>
                                 <span class="check"></span>
-                                <span class="current">${total}</span> / <span>${total}</span>
+                                <span class="current">${achievement.total}</span> / <span>${achievement.total}</span>
                             </div>
                         </div>
                         <div class="bottom">
-                            <div class="description">${description}</div>
+                            <div class="description">${translation.description}</div>
                             <div class="open-icon"></div>
                         </div>
                     `
@@ -478,6 +527,37 @@ export class Achievements
                     )
                 }
             }
+
+            achievementIndex++
+        }
+    }
+
+    updateAllTexts()
+    {
+        const itemsElement = this.menu.instance.contentElement.querySelector('.js-items')
+        const achievementElements = itemsElement.querySelectorAll('.achievement')
+        
+        let achievementIndex = 0
+        for(const [ name, title, description, total ] of achievementsData)
+        {
+            const element = achievementElements[achievementIndex]
+            if(element)
+            {
+                const translation = this.getAchievementTranslation(name, achievementIndex, total)
+                
+                const titleElement = element.querySelector('.title')
+                const descriptionElement = element.querySelector('.description .text')
+                
+                if(titleElement)
+                {
+                    titleElement.textContent = translation.title
+                }
+                if(descriptionElement)
+                {
+                    descriptionElement.innerHTML = translation.description
+                }
+            }
+            achievementIndex++
         }
     }
 
@@ -521,17 +601,17 @@ export class Achievements
 
             if(clickCount === 1)
             {
-                button.textContent = 'Are you sure?'
+                button.textContent = this.game.i18n.t('achievements.areYouSure')
             }
 
             else if(clickCount === 2)
             {
-                button.textContent = 'Definitely?'
+                button.textContent = this.game.i18n.t('achievements.definitely')
             }
 
             else if(clickCount === 3)
             {
-                button.textContent = 'Done!'
+                button.textContent = this.game.i18n.t('achievements.done')
                 clickCount = 0
                 this.reset()
             }
@@ -542,7 +622,7 @@ export class Achievements
             event.preventDefault()
             clickCount = 0
 
-            button.textContent = 'Reset achievements'
+            button.textContent = this.game.i18n.t('achievements.resetButton')
         })
     }
 
