@@ -62,6 +62,45 @@ export class ProjectsArea extends Area
             this.debugPanel.addButton({ title: 'open', label: 'open' }).on('click', () => { this.open() })
             this.debugPanel.addButton({ title: 'close', label: 'close' }).on('click', () => { this.close() })
         }
+
+        // Listen for language changes
+        this.game.i18n.events.on('languageChange', () =>
+        {
+            this.onLanguageChange()
+        })
+    }
+
+    getTranslatedTitle(project)
+    {
+        return this.game.i18n.t(`projects.${project.titleKey}`)
+    }
+
+    getTranslatedTitleSmall(project)
+    {
+        if(Array.isArray(project.titleSmallKey))
+        {
+            return project.titleSmallKey.map(key => this.game.i18n.t(`projects.${key}`))
+        }
+        return this.game.i18n.t(`projects.${project.titleSmallKey}`)
+    }
+
+    getTranslatedAttribute(attribute)
+    {
+        if(Array.isArray(attribute))
+        {
+            return attribute.map(attr => this.game.i18n.t(`projects.${attr}`))
+        }
+        return this.game.i18n.t(`projects.${attribute}`)
+    }
+
+    onLanguageChange()
+    {
+        if(this.state === ProjectsArea.STATE_OPEN || this.state === ProjectsArea.STATE_OPENING)
+        {
+            this.attributes.update()
+            this.adjacents.update()
+            this.title.update(ProjectsArea.DIRECTION_NEXT)
+        }
     }
 
     setSounds()
@@ -111,11 +150,6 @@ export class ProjectsArea extends Area
 
     setInputs()
     {
-        // this.game.inputs.events.on('backward', () =>
-        // {
-        //     this.close()
-        // })
-
         this.game.inputs.events.on('left', (action) =>
         {
             if(action.active)
@@ -700,7 +734,6 @@ export class ProjectsArea extends Area
         for(const child of this.attributes.group.children)
         {
             const item = {}
-            // item.textCanvas = this.texts[child.name]
             item.group = child
             item.visible = false
             item.group.visible = false
@@ -751,7 +784,8 @@ export class ProjectsArea extends Area
                         item.group.visible = true
                         gsap.to(item.group.scale, { x: 1, y: 1, z: 1, duration: 1, delay: 0.2 * i, ease: 'back.out(2)', overwrite: true })
 
-                        item.textCanvas.updateText(attribute)
+                        const translatedAttribute = this.getTranslatedAttribute(attribute)
+                        item.textCanvas.updateText(translatedAttribute)
 
                         item.group.position.y = - i * 0.75
                         
@@ -884,8 +918,10 @@ export class ProjectsArea extends Area
                 gsap.to(this.adjacents.previous.inner.rotation, { z: 0, duration: 1, delay: 0, ease: 'back.out(2)', overwrite: true })
                 gsap.to(this.adjacents.next.inner.rotation, { z: 0, duration: 1, delay: 0.4, ease: 'back.out(2)', overwrite: true })
 
-                this.adjacents.previous.textCanvas.updateText(this.navigation.previous.titleSmall)
-                this.adjacents.next.textCanvas.updateText(this.navigation.next.titleSmall)
+                const previousTitleSmall = this.getTranslatedTitleSmall(this.navigation.previous)
+                const nextTitleSmall = this.getTranslatedTitleSmall(this.navigation.next)
+                this.adjacents.previous.textCanvas.updateText(previousTitleSmall)
+                this.adjacents.next.textCanvas.updateText(nextTitleSmall)
             })
         }
     }
@@ -924,7 +960,8 @@ export class ProjectsArea extends Area
 
                 gsap.to(this.title.inner.rotation, { x: Math.PI * 2 * rotationDirection, duration: 1, delay: 0, ease: 'back.out(2)', overwrite: true })
 
-                this.title.textCanvas.updateText(this.navigation.current.title)
+                const translatedTitle = this.getTranslatedTitle(this.navigation.current)
+                this.title.textCanvas.updateText(translatedTitle)
             } })
         }
     }
@@ -1266,19 +1303,20 @@ export class ProjectsArea extends Area
         
         const colorA = uniform(color('#ff8641'))
         const colorB = uniform(color('#ff3e00'))
-        const intensity = uniform(1.7)
+        const intensity = uniform(1.25)
 
         const baseOutput = material.outputNode
         material.outputNode = Fn(() =>
         {
             const baseUv = uv(1).toVar()
 
-            const emissiveColor = mix(colorA, colorB, uv().sub(0.5).length().mul(10))
+            const emissiveColor = mix(colorA, colorB, baseUv.sub(0.5).length().mul(2))
             const emissiveOutput = emissiveColor.div(luminance(emissiveColor)).mul(intensity)
 
-            const mixStrength = baseUv.y.smoothstep(0.4, 0.9)
+            const mixStrength = baseUv.sub(0.5).length().mul(2).pow2()
             const output = mix(baseOutput.rgb, emissiveOutput, mixStrength)
 
+            // return vec4(vec3(mixStrength), 1)
             return vec4(output.rgb, 1)
         })()
 
@@ -1354,7 +1392,8 @@ export class ProjectsArea extends Area
             sound.play(true)
 
         // Achievements
-        this.game.achievements.setProgress('projects', this.navigation.current.title)
+        const translatedTitle = this.getTranslatedTitle(this.navigation.current)
+        this.game.achievements.setProgress('projects', translatedTitle)
     }
 
     close()
@@ -1510,7 +1549,10 @@ export class ProjectsArea extends Area
 
         // Achievements
         if(this.state === ProjectsArea.STATE_OPEN)
-            this.game.achievements.setProgress('projects', this.navigation.current.title)
+        {
+            const translatedTitle = this.getTranslatedTitle(this.navigation.current)
+            this.game.achievements.setProgress('projects', translatedTitle)
+        }
     }
 
     changeImage(imageIndex = 0, direction = null, silent = false)

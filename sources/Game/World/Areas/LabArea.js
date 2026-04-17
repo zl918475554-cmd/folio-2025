@@ -64,6 +64,26 @@ export class LabArea extends Area
             this.debugPanel.addButton({ title: 'open', label: 'open' }).on('click', () => { this.open() })
             this.debugPanel.addButton({ title: 'close', label: 'close' }).on('click', () => { this.close() })
         }
+
+        // Listen for language changes
+        this.game.i18n.events.on('languageChange', () =>
+        {
+            this.onLanguageChange()
+        })
+    }
+
+    getTranslatedTitle(project)
+    {
+        return this.game.i18n.t(`lab.${project.titleKey}`)
+    }
+
+    onLanguageChange()
+    {
+        if(this.state === LabArea.STATE_OPEN || this.state === LabArea.STATE_OPENING)
+        {
+            this.adjacents.update()
+            this.title.update(LabArea.DIRECTION_NEXT)
+        }
     }
 
     setSounds()
@@ -114,11 +134,6 @@ export class LabArea extends Area
 
     setInputs()
     {
-        // this.game.inputs.events.on('backward', () =>
-        // {
-        //     this.close()
-        // })
-
         this.game.inputs.events.on('left', (action) =>
         {
             if(action.active)
@@ -146,7 +161,9 @@ export class LabArea extends Area
         this.game.inputs.events.on('interact', (action) =>
         {
             if(!action.active && this.state === LabArea.STATE_OPEN)
+            {
                 this.url.open()
+            }
         })
 
         this.game.inputs.interactiveButtons.events.on('previous', () =>
@@ -324,11 +341,10 @@ export class LabArea extends Area
     setNavigation()
     {
         this.navigation = {}
-        this.navigation.index = -1
+        this.navigation.index = 0
         this.navigation.current = null
         this.navigation.next = null
         this.navigation.previous = null
-        this.navigation.direction = LabArea.DIRECTION_NEXT
     }
 
     setImages()
@@ -531,10 +547,29 @@ export class LabArea extends Area
     setAdjacents()
     {
         this.adjacents = {}
+        this.adjacents.status = 'hidden'
 
         /**
          * Previous
          */
+        this.adjacents.previous = {}
+        this.adjacents.previous.group = this.references.items.get('previous')[0]
+        this.adjacents.previous.inner = this.adjacents.previous.group.children[0]
+
+        // Text
+        this.adjacents.previous.textMesh = this.adjacents.previous.inner.children.find(_child => _child.name.startsWith('text'))
+        this.adjacents.previous.textCanvas = new TextCanvas(
+            this.texts.fontFamily,
+            this.texts.fontWeight,
+            this.texts.fontSizeMultiplier * 0.3,
+            1.25,
+            0.75,
+            this.texts.density,
+            'center',
+            0.3
+        )
+        this.texts.createMaterialOnMesh(this.adjacents.previous.textMesh, this.adjacents.previous.textCanvas.texture)
+
         // Arrow
         const arrowPrevious = this.references.items.get('arrowPrevious')[0]
         arrowPrevious.material = this.hover.inactiveMaterial
@@ -544,7 +579,7 @@ export class LabArea extends Area
         const intersectPreviousPosition = new THREE.Vector3()
         intersectPrevious.getWorldPosition(intersectPreviousPosition)
 
-        this.adjacents.previousIntersect = this.game.rayCursor.addIntersect({
+        this.adjacents.previous.intersect = this.game.rayCursor.addIntersect({
             active: false,
             shape: new THREE.Sphere(intersectPreviousPosition, intersectPrevious.scale.x),
             onClick: () =>
@@ -564,6 +599,24 @@ export class LabArea extends Area
         /**
          * Next
          */
+        this.adjacents.next = {}
+        this.adjacents.next.group = this.references.items.get('next')[0]
+        this.adjacents.next.inner = this.adjacents.next.group.children[0]
+
+        // Text
+        this.adjacents.next.textMesh = this.adjacents.next.inner.children.find(_child => _child.name.startsWith('text'))
+        this.adjacents.next.textCanvas = new TextCanvas(
+            this.texts.fontFamily,
+            this.texts.fontWeight,
+            this.texts.fontSizeMultiplier * 0.3,
+            1.25,
+            0.75,
+            this.texts.density,
+            'center',
+            0.3
+        )
+        this.texts.createMaterialOnMesh(this.adjacents.next.textMesh, this.adjacents.next.textCanvas.texture)
+
         // Arrow
         const arrowNext = this.references.items.get('arrowNext')[0]
         arrowNext.material = this.hover.inactiveMaterial
@@ -574,7 +627,7 @@ export class LabArea extends Area
         const intersectNextPosition = new THREE.Vector3()
         intersectNext.getWorldPosition(intersectNextPosition)
 
-        this.adjacents.nextIntersect = this.game.rayCursor.addIntersect({
+        this.adjacents.next.intersect = this.game.rayCursor.addIntersect({
             active: false,
             shape: new THREE.Sphere(intersectNextPosition, intersectNext.scale.x),
             onClick: () =>
@@ -590,6 +643,33 @@ export class LabArea extends Area
                 arrowNext.material = this.hover.inactiveMaterial
             }
         })
+
+        /**
+         * Update
+         */
+        this.adjacents.update = () =>
+        {
+            if(this.adjacents.status === 'hiding')
+                return
+
+            this.adjacents.status = 'hiding'
+
+            gsap.to(this.adjacents.previous.inner.rotation, { z: Math.PI * 0.5, duration: 0.5, delay: 0, ease: 'power2.in', overwrite: true })
+            gsap.to(this.adjacents.next.inner.rotation, { z: - Math.PI * 0.5, duration: 0.5, delay: 0.2, ease: 'power2.in', overwrite: true })
+
+            gsap.delayedCall(1, () =>
+            {
+                this.adjacents.status = 'visible'
+
+                gsap.to(this.adjacents.previous.inner.rotation, { z: 0, duration: 1, delay: 0, ease: 'back.out(2)', overwrite: true })
+                gsap.to(this.adjacents.next.inner.rotation, { z: 0, duration: 1, delay: 0.4, ease: 'back.out(2)', overwrite: true })
+
+                const previousTitle = this.getTranslatedTitle(this.navigation.previous)
+                const nextTitle = this.getTranslatedTitle(this.navigation.next)
+                this.adjacents.previous.textCanvas.updateText(previousTitle)
+                this.adjacents.next.textCanvas.updateText(nextTitle)
+            })
+        }
     }
 
     setTitle()
@@ -626,7 +706,8 @@ export class LabArea extends Area
 
                 gsap.to(this.title.inner.rotation, { x: Math.PI * 2 * rotationDirection, duration: 1, delay: 0, ease: 'back.out(2)', overwrite: true })
 
-                this.title.textCanvas.updateText(this.navigation.current.title)
+                const translatedTitle = this.getTranslatedTitle(this.navigation.current)
+                this.title.textCanvas.updateText(translatedTitle)
             } })
         }
     }
@@ -898,7 +979,8 @@ export class LabArea extends Area
                         'center',
                         0.2
                     )
-                    textCanvas.updateText(project.title)
+                    const translatedTitle = this.getTranslatedTitle(project)
+                    textCanvas.updateText(translatedTitle)
 
                     const ratio = textCanvas.getMeasure().width / this.texts.density
                     panelMesh.scale.x = ratio + 0.2
@@ -1178,90 +1260,44 @@ export class LabArea extends Area
 
         // Heat
         {
-            const material = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide, transparent: true, depthTest: true, depthWrite: false })
-
-            material.outputNode = Fn(() =>
-            {
-                const noiseUv = uv().mul(vec2(2, 0.2))
-                noiseUv.y.addAssign(this.game.ticker.elapsedScaledUniform.mul(0.05))
-                const noise = texture(this.game.noises.perlin, noiseUv).r
-
-                const strength = noise.mul(uv().y.pow(2))
-
-                const emissiveMix = strength.smoothstep(0, 1)
-                const emissiveColor = mix(color('#ff3e00'), color('#ff8641'), emissiveMix).mul(strength.add(1).mul(2))
-
-                return vec4(vec3(emissiveColor), strength)
-            })()
-
             this.cauldron.heat = this.references.items.get('heat')[0]
-            this.cauldron.heat.material = material
-            this.cauldron.heat.castShadow = false
-        }
 
-        // Burning wood
-        {
-            const baseMaterial = this.game.materials.getFromName('palette')
-            const material = baseMaterial.clone()
-            
-            const colorA = uniform(color('#ff6b2b'))
-            const colorB = uniform(color('#ff4100'))
-            const intensity = uniform(1.25)
-    
-            const baseOutput = baseMaterial.outputNode
-            material.outputNode = Fn(() =>
+            // Charcoal
+            this.cauldron.charcoal = this.references.items.get('charcoal')[0]
+
+            this.cauldron.threshold = uniform(0.2)
+
+            const alphaNode = Fn(() =>
             {
-                const baseUv = uv(1).toVar()
-    
-                const emissiveColor = mix(colorA, colorB, baseUv.sub(0.5).length().mul(2))
-                const emissiveOutput = emissiveColor.div(luminance(emissiveColor)).mul(intensity)
-    
-                const mixStrength = baseUv.sub(0.5).length().mul(2).pow2()
-                const output = mix(baseOutput.rgb, emissiveOutput, mixStrength)
-    
-                // return vec4(vec3(mixStrength), 1)
-                return vec4(output.rgb, 1)
+                const baseUv = uv()
+
+                const voronoi = texture(
+                    this.game.noises.voronoi,
+                    baseUv
+                ).g
+
+                voronoi.subAssign(this.cauldron.threshold)
+
+                return voronoi
             })()
 
-            this.cauldron.wood = this.references.items.get('wood')[0]
-            this.cauldron.wood.material = material
-            
-            if(this.game.debug.active)
-            {
-                const debugPanel = this.debugPanel.addFolder({
-                    title: 'burning wood',
-                    expanded: false,
-                })
-                this.game.debug.addThreeColorBinding(debugPanel, colorA.value, 'colorA')
-                this.game.debug.addThreeColorBinding(debugPanel, colorB.value, 'colorB')
-            }
-        }
+            const material = new MeshDefaultMaterial({
+                colorNode: color(0x6F6A87),
+                alphaNode: alphaNode,
+                hasWater: false,
+                hasLightBounce: false
+            })
 
-        // Liquid
-        {
-            this.cauldron.liquid = {}
-            
-            const colorA = uniform(color('#ff0083'))
-            const colorB = uniform(color('#3018eb'))
-            const intensity = uniform(1.7)
-    
-            const material = new THREE.MeshBasicNodeMaterial({ transparent: true })
-            const mixedColor = mix(colorA, colorB, uv().sub(0.5).length().mul(2))
-            material.colorNode = mixedColor.div(luminance(mixedColor)).mul(intensity)
-            material.fog = false
+            this.cauldron.charcoal.material = material
 
-            this.cauldron.liquid.surface = this.references.items.get('liquid')[0]
-            this.cauldron.liquid.surface.material = material
-
-            if(this.game.debug.active)
-            {
-                const debugPanel = this.debugPanel.addFolder({
-                    title: 'cauldron',
-                    expanded: false,
-                })
-                this.game.debug.addThreeColorBinding(debugPanel, colorA.value, 'colorA')
-                this.game.debug.addThreeColorBinding(debugPanel, colorB.value, 'colorB')
-            }
+            // Debug
+            this.cauldron.thresholdBinding = this.game.debug.addManualBinding(
+                this.debugPanel,
+                this.cauldron.threshold,
+                'value',
+                { label: 'cauldronThreshold', min: 0, max: 1, step: 0.001 },
+                () => - Math.sin(this.game.ticker.elapsedScaled - 0.5) * 0.1 + 0.25
+            )
         }
     }
 
@@ -1312,8 +1348,8 @@ export class LabArea extends Area
         }
 
         // Cursor
-        this.adjacents.nextIntersect.active = true
-        this.adjacents.previousIntersect.active = true
+        this.adjacents.next.intersect.active = true
+        this.adjacents.previous.intersect.active = true
         this.url.intersect.active = true
 
         // Deactivate physical vehicle
@@ -1328,8 +1364,9 @@ export class LabArea extends Area
         if(sound)
             sound.play(true)
 
-        // Achievement
-        this.game.achievements.setProgress('lab', this.navigation.current.title)
+        // Achievements
+        const translatedTitle = this.getTranslatedTitle(this.navigation.current)
+        this.game.achievements.setProgress('lab', translatedTitle)
     }
 
     close()
@@ -1367,15 +1404,15 @@ export class LabArea extends Area
         })
 
         // Cursor
-        this.adjacents.nextIntersect.active = false
-        this.adjacents.previousIntersect.active = false
+        this.adjacents.next.intersect.active = false
+        this.adjacents.previous.intersect.active = false
         this.url.intersect.active = false
 
         // Activate physical vehicle
         this.game.physicalVehicle.activate()
             
         // Buttons
-        this.game.inputs.interactiveButtons.clearItems()
+        this.game.inputs.interactiveButtons.clearItems([])
 
         // Sound
         const sound = this.game.audio.groups.get('click')
@@ -1429,6 +1466,7 @@ export class LabArea extends Area
         this.navigation.direction = direction
 
         // Update components
+        this.adjacents.update()
         this.title.update(direction)
         this.url.update(direction)
         this.images.update()
@@ -1446,7 +1484,10 @@ export class LabArea extends Area
 
         // Achievements
         if(this.state === LabArea.STATE_OPEN)
-            this.game.achievements.setProgress('lab', this.navigation.current.title)
+        {
+            const translatedTitle = this.getTranslatedTitle(this.navigation.current)
+            this.game.achievements.setProgress('lab', translatedTitle)
+        }
     }
 
     update()

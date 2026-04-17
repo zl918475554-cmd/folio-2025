@@ -1,14 +1,14 @@
 export default [
     {
-        title: 'Three.js Journey',
-        titleSmall: [ 'Three.js', 'Journey' ],
+        titleKey: 'threejsJourney',
+        titleSmallKey: [ 'threejsJourney', 'journey' ],
         url: 'https://threejs-journey.com',
         attributes:
         {
             role: [ 'developer', 'formater' ],
             with: [ 'Hervé Studio', 'Bonhomme Paris' ]
         },
-        distinctions: [ 'fwa' ], // 'awwwards', 'fwa', 'cssda'
+        distinctions: [ 'fwa' ],
         images:
         [
             'threejs-journey-1.ktx',
@@ -18,31 +18,13 @@ export default [
             'threejs-journey-5.ktx',
         ]
     },
-    // {
-    //     title: 'Chartogne Taillet',
-    //     titleSmall: [ 'Chartogne', 'Taillet' ],
-    //     url: 'https://chartogne-taillet.com',
-    //     attributes:
-    //     {
-    //         at: 'Immersive Garden',
-    //         role: 'WebGL developer',
-    //         with: 'Rémi Tran'
-    //     },
-    //     distinctions: [ 'awwwards', 'cssda', 'fwa' ], // 'awwwards', 'fwa', 'cssda'
-    //     images:
-    //     [
-    //         'chartogne-taillet-1.ktx',
-    //         'chartogne-taillet-2.ktx',
-    //         'chartogne-taillet-3.ktx',
-    //     ]
-    // },
     {
-        title: 'Bonhomme | 10 ans',
-        titleSmall: [ 'Bonhomme', '10 ans' ],
+        titleKey: 'bonhomme10Ans',
+        titleSmallKey: [ 'bonhomme', '10Ans' ],
         url: 'https://anniversary.bonhommeparis.com',
         attributes:
         {
-            role: 'WebGL developer',
+            role: 'webglDeveloper',
             with: 'Bonhomme Paris'
         },
         distinctions: [ 'awwwards', 'fwa' ],
@@ -54,12 +36,12 @@ export default [
         ]
     },
     {
-        title: 'Madbox',
-        titleSmall: [ 'Madbox' ],
+        titleKey: 'madbox',
+        titleSmallKey: [ 'madbox' ],
         url: 'https://madbox.io',
         attributes:
         {
-            role: 'WebGL developer',
+            role: 'webglDeveloper',
             at: 'Hervé Studio',
             with: 'Lei Xing'
         },
@@ -72,12 +54,12 @@ export default [
         ]
     },
     {
-        title: 'Luni',
-        titleSmall: [ 'Luni' ],
+        titleKey: 'luni',
+        titleSmallKey: [ 'luni' ],
         url: 'https://www.luni.app',
         attributes:
         {
-            role: 'WebGL developer',
+            role: 'webglDeveloper',
             at: 'Hervé Studio',
             with: 'Loïc Belaidremesal'
         },
@@ -91,12 +73,12 @@ export default [
         ]
     },
     {
-        title: 'Scout',
-        titleSmall: [ 'Scout' ],
+        titleKey: 'scout',
+        titleSmallKey: [ 'scout' ],
         url: 'https://scout-omega.vercel.app',
         attributes:
         {
-            role: 'WebGL developer',
+            role: 'webglDeveloper',
             at: 'Hervé Studio'
         },
         distinctions: [  ],
@@ -108,12 +90,12 @@ export default [
         ]
     },
     {
-        title: 'Prior Holdings',
-        titleSmall: [ 'Prio', 'Holdings' ],
+        titleKey: 'priorHoldings',
+        titleSmallKey: [ 'prior', 'holdings' ],
         url: 'https://prior.co.jp/discover/en',
         attributes:
         {
-            role: [ 'Front developer', 'WebGL developer' ],
+            role: [ 'frontDeveloper', 'webglDeveloper' ],
             at: 'Immersive Garden'
         },
         distinctions: [ 'awwwards', 'cssda', 'fwa' ],
@@ -125,12 +107,12 @@ export default [
         ]
     },
     {
-        title: 'Orano',
-        titleSmall:  'Orano',
+        titleKey: 'orano',
+        titleSmallKey: 'orano',
         url: 'https://www.orano.group/experience/innovation/en',
         attributes:
         {
-            role: [ 'Front developer', 'WebGL developer' ],
+            role: [ 'frontDeveloper', 'webglDeveloper' ],
             at: 'Immersive Garden'
         },
         distinctions: [ 'awwwards', 'cssda', 'fwa' ],
@@ -142,12 +124,12 @@ export default [
         ]
     },
     {
-        title: 'Citrix / Redbull',
-        titleSmall: ['Citrix', 'Redbull'],
+        titleKey: 'citrixRedbull',
+        titleSmallKey: ['citrix', 'redbull'],
         url: 'https://thenewmobileworkforce.imm-g-prod.com',
         attributes:
         {
-            role: [ 'WebGL developer' ],
+            role: [ 'webglDeveloper' ],
             at: 'Immersive Garden',
             with: [ 'Damien Doussaud', 'Quentin Leclercq' ]
         },
