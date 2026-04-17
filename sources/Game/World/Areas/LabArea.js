@@ -98,6 +98,9 @@ export class LabArea extends Area
             positions: this.references.items.get('mecanism')[0].position,
             onPlaying: (item) =>
             {
+                if(!this.scroller)
+                    return
+
                 const absoluteSpeed = Math.abs(this.scroller.speed)
                 item.volume = remapClamp(absoluteSpeed, 0, 6, 0, 0.5)
                 item.rate = remapClamp(absoluteSpeed, 0, 6, 0.95, 1.05)
