@@ -19,6 +19,13 @@ export class Title
         {
             this.update()
         }, 14)
+
+        this.game.i18n.events.on('languageChanged', () =>
+        {
+            this.currentBaseTitle = this.game.i18n.t('title.base')
+        })
+
+        this.currentBaseTitle = this.game.i18n.t('title.base')
     }
 
     update()
@@ -85,7 +92,7 @@ export class Title
             }
 
             
-            document.title = 'Bruno' + title.join('')
+            document.title = this.currentBaseTitle + title.join('')
         }
     }
 }

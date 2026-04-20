@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu'
 
+import { I18n } from './I18n.js'
 import { Debug } from './Debug.js'
 import { Inputs } from './Inputs/Inputs.js'
 import { Physics } from './Physics/Physics.js'
@@ -73,6 +74,10 @@ export class Game
         this.domElement = document.querySelector('.game')
         this.canvasElement = this.domElement.querySelector('.js-canvas')
         document.documentElement.classList.add('is-started')
+
+        // I18n (must be initialized before other modules)
+        this.i18n = I18n.getInstance()
+        this.i18n.init()
 
         // First batch for intro
         this.scene = new THREE.Scene()
