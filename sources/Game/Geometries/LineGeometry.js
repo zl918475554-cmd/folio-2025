@@ -16,6 +16,10 @@ export class LineGeometry extends THREE.BufferGeometry
 
         if(count < 2)
         {
+            this.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(0), 3))
+            this.setAttribute('direction', new THREE.Float32BufferAttribute(new Float32Array(0), 3))
+            this.setAttribute('ratio', new THREE.Float32BufferAttribute(new Float32Array(0), 1))
+            this.setIndex(new THREE.Uint16BufferAttribute(new Uint16Array(0), 1))
             return
         }
         
